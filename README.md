@@ -56,3 +56,24 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Sail Setup and Test Commands
+
+Use Sail to run the application and tests in a consistent Docker environment.
+
+```bash
+./vendor/bin/sail up -d
+./vendor/bin/sail artisan key:generate
+./vendor/bin/sail artisan migrate --force
+./vendor/bin/sail artisan db:seed
+./vendor/bin/sail artisan test
+```
+
+To rerun from scratch:
+
+```bash
+./vendor/bin/sail artisan migrate:fresh --seed
+./vendor/bin/sail artisan test
+```
+
+The project includes RBAC, email verification, and admin 2FA enforcement tested in `tests/Feature/AuthAndAuthorizationTest.php`.

@@ -114,6 +114,21 @@ return [
             // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
         ],
 
+        'testing' => [
+            'driver' => env('DB_TESTING_CONNECTION', 'sqlite'),
+            'host' => env('DB_TESTING_HOST', env('DB_HOST', '127.0.0.1')),
+            'port' => env('DB_TESTING_PORT', env('DB_PORT', '3306')),
+            'database' => env('DB_TESTING_DATABASE', env('DB_DATABASE', ':memory:')),
+            'username' => env('DB_TESTING_USERNAME', env('DB_USERNAME', 'root')),
+            'password' => env('DB_TESTING_PASSWORD', env('DB_PASSWORD', '')),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'foreign_key_constraints' => true,
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'strict' => true,
+        ],
+
     ],
 
     /*

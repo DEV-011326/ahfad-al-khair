@@ -26,4 +26,8 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 
+/database/database.sqlite
+/bootstrap/cache/*.php
+/nul
+/testing
 ather_commands.md
