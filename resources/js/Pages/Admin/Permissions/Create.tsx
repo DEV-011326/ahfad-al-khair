@@ -2,6 +2,7 @@ import { Head } from '@inertiajs/react'
 import { ArrowLeft, ShieldCheck } from 'lucide-react'
 import { Link, useForm } from '@inertiajs/react'
 import { AdminLayout } from '@/Pages/components/AdminLayout'
+import { useAdminLocale, t } from '@/Pages/components/useAdminLocale'
 
 type Props = {
     permission?: {
@@ -12,6 +13,7 @@ type Props = {
 }
 
 export default function PermissionsForm(props: Props) {
+    const locale = useAdminLocale()
     const { data, setData, post, processing, errors } = useForm({
         name: props.permission?.name || '',
     })

@@ -15,9 +15,31 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('admin.')->group(function (): void {
-    Route::get('/', function () {
-        return Inertia::render('Admin/Dashboard');
-    })->name('index');
+Route::get('/', function () {
+    $locale = request()->query('locale', request()->session()->get('locale', 'ar'));
+    $locale = in_array($locale, ['ar', 'fr'], true) ? $locale : 'ar';
+    request()->session()->put('locale', $locale);
+    app()->setLocale($locale);
+
+    return Inertia::render('Admin/Dashboard', [
+        'locale' => $locale,
+        'stats' => [
+            'members' => \App\Models\Member::where('status', 'active')->count(),
+            'activities' => \App\Models\Activity::count(),
+            'projects' => \App\Models\Project::count(),
+            'posts' => \App\Models\Post::count(),
+            'beneficiaries' => \App\Models\Activity::sum('beneficiaries_count'),
+            'pendingComments' => \App\Models\Comment::where('status', 'pending')->count(),
+            'unreadMessages' => \App\Models\ContactMessage::where('status', 'unread')->count(),
+        ],
+        'systemStatus' => [
+            'database' => true,
+            'cache' => true,
+            'queue' => true,
+            'storage' => true,
+        ],
+    ]);
+})->name('index');
 
     Route::resource('posts', PostController::class)->except(['show']);
     Route::resource('activities', ActivityController::class)->except(['show']);

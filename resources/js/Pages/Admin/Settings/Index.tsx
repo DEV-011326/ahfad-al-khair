@@ -1,12 +1,14 @@
 import { Head } from '@inertiajs/react'
-import { Settings, Edit3 } from 'lucide-react'
-import { Link, useForm } from '@inertiajs/react'
-import { AdminLayout } from '@\/Pages\/components\/AdminLayout'
+import { Edit3, Settings } from 'lucide-react'
+import { Link } from '@inertiajs/react'
+import { AdminLayout } from '@/Pages/components/AdminLayout'
+import { useAdminLocale, t } from '@/Pages/components/useAdminLocale'
 
 type SettingItem = {
     id: number
     key: string
-    value: string | number | boolean | object
+    value: string
+    group: string
 }
 
 type Props = {
@@ -17,35 +19,38 @@ type Props = {
 }
 
 export default function SettingsIndex(props: Props) {
+    const locale = useAdminLocale()
     const { data: settings, links } = props.settings
 
     return (
         <AdminLayout>
-            <Head title="Paramètres" />
-            <div className="mb-6">
-                <h1 className="text-3xl font-black">Paramètres</h1>
-                <p className="text-[#657462]">Gérez les configurations de l’application.</p>
+            <Head title={t(locale, 'Paramètres', 'الإعدادات')} />
+            <div className="flex items-center justify-between mb-6">
+                <div>
+                    <h1 className="text-3xl font-black">{t(locale, 'Paramètres', 'الإعدادات')}</h1>
+                    <p className="text-[#657462]">{t(locale, 'Gérez les paramètres du site.', 'إدارة إعدادات الموقع.')}</p>
+                </div>
             </div>
 
             <div className="rounded-xl border border-[#dfe7dc] bg-white">
                 <table className="w-full text-sm">
                     <thead>
                         <tr className="border-b border-[#dfe7dc] bg-[#f8faf7]">
-                            <th className="px-4 py-3 text-left font-medium text-[#425243]">Clé</th>
-                            <th className="px-4 py-3 text-left font-medium text-[#425243]">Valeur</th>
-                            <th className="px-4 py-3 text-right font-medium text-[#425243]">Actions</th>
+                            <th className="px-4 py-3 text-left font-medium text-[#425243]">{t(locale, 'Clé', 'المفتاح')}</th>
+                            <th className="px-4 py-3 text-left font-medium text-[#425243]">{t(locale, 'Valeur', 'القيمة')}</th>
+                            <th className="px-4 py-3 text-left font-medium text-[#425243]">{t(locale, 'Groupe', 'المجموعة')}</th>
+                            <th className="px-4 py-3 text-right font-medium text-[#425243]">{t(locale, 'Actions', 'إجراءات')}</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-[#dfe7dc]">
                         {settings.length ? (
                             settings.map((setting) => (
                                 <tr key={setting.id} className="hover:bg-[#f8faf7]">
-                                    <td className="px-4 py-3 font-medium">{setting.key}</td>
-                                    <td className="px-4 py-3">
-                                        <pre className="text-xs text-[#657462] whitespace-pre-wrap break-all max-w-xs">{JSON.stringify(setting.value, null, 2)}</pre>
-                                    </td>
+                                    <td className="px-4 py-3">{setting.key}</td>
+                                    <td className="px-4 py-3">{setting.value}</td>
+                                    <td className="px-4 py-3">{setting.group}</td>
                                     <td className="px-4 py-3 text-right">
-                                        <Link href={`/dashboard/settings/${setting.id}/edit`} className="text-[#1f7a4d] hover:underline">
+                                        <Link href={`/dashboard/settings/${setting.id}/edit?locale=${locale}`} className="text-[#1f7a4d] hover:underline">
                                             <Edit3 className="h-4 w-4" />
                                         </Link>
                                     </td>
@@ -53,8 +58,8 @@ export default function SettingsIndex(props: Props) {
                             ))
                         ) : (
                             <tr>
-                                <td colSpan="3" className="px-4 py-6 text-center text-[#657462]">
-                                    Aucun paramètre pour le moment.
+                                <td colSpan={4} className="px-4 py-6 text-center text-[#657462]">
+                                    {t(locale, 'Aucun paramètre pour le moment.', 'لا توجد إعدادات حاليا.')}
                                 </td>
                             </tr>
                         )}
@@ -66,7 +71,7 @@ export default function SettingsIndex(props: Props) {
                             link.url ? (
                                 <Link
                                     key={i}
-                                    href={link.url}
+                                    href={link.url + (link.url.includes('?') ? '&' : '?') + 'locale=' + locale}
                                     className={`rounded-md px-3 py-2 text-sm ${link.active ? 'border-[#1f7a4d] bg-[#1f7a4d] text-white' : 'border-[#cbd9c7] bg-white text-[#425243]'}`}
                                     dangerouslySetInnerHTML={{ __html: link.label }}
                                 />
@@ -80,5 +85,3 @@ export default function SettingsIndex(props: Props) {
         </AdminLayout>
     )
 }
-
-

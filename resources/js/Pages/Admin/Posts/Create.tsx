@@ -2,6 +2,7 @@ import { Head } from '@inertiajs/react'
 import { ArrowLeft, FileText } from 'lucide-react'
 import { Link, useForm } from '@inertiajs/react'
 import { AdminLayout } from '@\/Pages\/components\/AdminLayout'
+import { useAdminLocale, t } from '@/Pages/components/useAdminLocale'
 
 type Props = {
     categories: { id: number; name: string }[]
@@ -26,6 +27,7 @@ type Props = {
 }
 
 export default function PostsForm(props: Props) {
+    const locale = useAdminLocale()
     const { data, setData, post, processing, errors, recentErrors } = useForm({
         slug: props.post?.slug || '',
         category_id: props.post?.category_id ?? '',

@@ -1,16 +1,13 @@
 import { Head } from '@inertiajs/react'
-import { Plus, Trash2, Edit3, UsersRound, User, Calendar, ShieldCheck } from 'lucide-react'
+import { Plus, Trash2, Edit3, User } from 'lucide-react'
 import { Link } from '@inertiajs/react'
-import { AdminLayout } from '@\/Pages\/components\/AdminLayout'
+import { AdminLayout } from '@/Pages/components/AdminLayout'
+import { useAdminLocale, useAdminT } from '@/Pages/components/useAdminLocale'
 
 type MemberItem = {
     id: number
-    membership_number: string
-    position: string
-    joined_at: string
     status: string
-    bio: string | null
-    user: { id: number; name: string; email: string }
+    user: { name: string; email: string } | null
     photo: { path: string } | null
 }
 
@@ -22,19 +19,21 @@ type Props = {
 }
 
 export default function MembersIndex(props: Props) {
+    const locale = useAdminLocale()
+    const { t } = useAdminT()
     const { data: members, links } = props.members
 
     return (
         <AdminLayout>
-            <Head title="Membres" />
+            <Head title={t('members')} />
             <div className="flex items-center justify-between mb-6">
                 <div>
-                    <h1 className="text-3xl font-black">Membres</h1>
-                    <p className="text-[#657462]">Gérez les membres de l’association.</p>
+                    <h1 className="text-3xl font-black">{t('members')}</h1>
+                    <p className="text-[#657462]">{t('membersDesc')}</p>
                 </div>
-                <Link href="/dashboard/members/create" className="flex items-center gap-2 rounded-md bg-[#1f7a4d] px-4 py-2 text-sm font-bold text-white hover:bg-[#17643e]">
+                <Link href={`/dashboard/members/create?locale=${locale}`} className="flex items-center gap-2 rounded-md bg-[#1f7a4d] px-4 py-2 text-sm font-bold text-white hover:bg-[#17643e]">
                     <Plus className="h-4 w-4" />
-                    Nouveau membre
+                    {t('newMember')}
                 </Link>
             </div>
 
@@ -42,12 +41,10 @@ export default function MembersIndex(props: Props) {
                 <table className="w-full text-sm">
                     <thead>
                         <tr className="border-b border-[#dfe7dc] bg-[#f8faf7]">
-                            <th className="px-4 py-3 text-left font-medium text-[#425243]">Membre</th>
-                            <th className="px-4 py-3 text-left font-medium text-[#425243]">Poste</th>
-                            <th className="px-4 py-3 text-left font-medium text-[#425243]">Numéro</th>
-                            <th className="px-4 py-3 text-left font-medium text-[#425243]">Adhésion</th>
-                            <th className="px-4 py-3 text-left font-medium text-[#425243]">Statut</th>
-                            <th className="px-4 py-3 text-right font-medium text-[#425243]">Actions</th>
+                            <th className="px-4 py-3 text-left font-medium text-[#425243]">{t('member')}</th>
+                            <th className="px-4 py-3 text-left font-medium text-[#425243]">{t('email')}</th>
+                            <th className="px-4 py-3 text-left font-medium text-[#425243]">{t('status')}</th>
+                            <th className="px-4 py-3 text-right font-medium text-[#425243]">{t('actions')}</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-[#dfe7dc]">
@@ -55,42 +52,31 @@ export default function MembersIndex(props: Props) {
                             members.map((member) => (
                                 <tr key={member.id} className="hover:bg-[#f8faf7]">
                                     <td className="px-4 py-3">
-                                        <div className="flex items-center gap-3">
-                                            {member.photo && (
-                                                <img src={`/storage/${member.photo.path}`} className="h-10 w-10 rounded-full object-cover" alt="" />
-                                            )}
-                                            <div>
-                                                <div className="font-medium">{member.user.name}</div>
-                                                <div className="text-xs text-[#657462]">{member.user.email}</div>
-                                            </div>
-                                        </div>
+                                        <div className="font-medium">{member.user?.name || '—'}</div>
                                     </td>
-                                    <td className="px-4 py-3">{member.position}</td>
-                                    <td className="px-4 py-3">{member.membership_number}</td>
-                                    <td className="px-4 py-3">
-                                        <Calendar className="h-4 w-4 inline mr-1 text-[#657462]" />
-                                        {member.joined_at}
-                                    </td>
+                                    <td className="px-4 py-3">{member.user?.email || '—'}</td>
                                     <td className="px-4 py-3">
                                         <span
                                             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                                                member.status === 'active' ? 'bg-[#e9f1e7] text-[#1f7a4d]' : 'bg-[#f5f7f4] text-[#657462]'
+                                                member.status === 'active'
+                                                    ? 'bg-[#e9f1e7] text-[#1f7a4d]'
+                                                    : 'bg-[#f5f7f4] text-[#657462]'
                                             }`}
                                         >
-                                            {member.status === 'active' ? 'Actif' : member.status === 'suspended' ? 'Suspendu' : 'Inactif'}
+                                            {member.status === 'active' ? t('published') : t('draft')}
                                         </span>
                                     </td>
                                     <td className="px-4 py-3 text-right">
-                                        <Link href={`/dashboard/members/${member.id}/edit`} className="text-[#1f7a4d] hover:underline mr-2">
+                                        <Link href={`/dashboard/members/${member.id}/edit?locale=${locale}`} className="text-[#1f7a4d] hover:underline mr-2">
                                             <Edit3 className="h-4 w-4" />
                                         </Link>
                                         <Link
-                                            href={`/dashboard/members/${member.id}`}
+                                            href={`/dashboard/members/${member.id}?locale=${locale}`}
                                             method="delete"
                                             className="text-[#b84b3c] hover:underline"
                                             onClick={(e) => {
                                                 e.preventDefault()
-                                                if (window.confirm('Supprimer ce membre ?')) {
+                                                if (window.confirm(t('delete'))) {
                                                     ;(e.target as HTMLFormElement).requestSubmit()
                                                 }
                                             }}
@@ -106,8 +92,8 @@ export default function MembersIndex(props: Props) {
                             ))
                         ) : (
                             <tr>
-                                <td colSpan="6" className="px-4 py-6 text-center text-[#657462]">
-                                    Aucun membre pour le moment.
+                                <td colSpan="4" className="px-4 py-6 text-center text-[#657462]">
+                                    {t('noMembers')}
                                 </td>
                             </tr>
                         )}
@@ -133,5 +119,3 @@ export default function MembersIndex(props: Props) {
         </AdminLayout>
     )
 }
-
-

@@ -1,24 +1,5 @@
-import { Head } from '@inertiajs/react'
-import {
-    Activity,
-    BarChart3,
-    Calendar,
-    Clock,
-    CreditCard,
-    FolderKanban,
-    GalleryHorizontal,
-    Home,
-    LayoutDashboard,
-    LogOut,
-    Mail,
-    MessageCircle,
-    Newspaper,
-    Settings,
-    ShieldAlert,
-    User,
-    UsersRound,
-} from 'lucide-react'
-import { Link } from '@inertiajs/react'
+import { Head, Link, usePage } from '@inertiajs/react'
+import { Activity, BarChart3, Calendar, CreditCard, FolderKanban, GalleryHorizontal, Globe2, Home, LayoutDashboard, LogOut, Mail, MessageCircle, Newspaper, Settings, ShieldAlert, User, UsersRound } from 'lucide-react'
 import type React from 'react'
 import { useState } from 'react'
 
@@ -29,93 +10,124 @@ type NavItem = {
     badge?: string | number
 }
 
+const navLabels: Record<string, { ar: string; fr: string }> = {
+    'Tableau de bord': { ar: 'لوحة التحكم', fr: 'Tableau de bord' },
+    'Actualités': { ar: 'الأخبار', fr: 'Actualités' },
+    'Activités': { ar: 'الأنشطة', fr: 'Activités' },
+    'Projets': { ar: 'المشاريع', fr: 'Projets' },
+    'Membres': { ar: 'الأعضاء', fr: 'Membres' },
+    'Galerie': { ar: 'المعرض', fr: 'Galerie' },
+    'Commentaires': { ar: 'التعليقات', fr: 'Commentaires' },
+    'Messages': { ar: 'الرسائل', fr: 'Messages' },
+    'Rôles': { ar: 'الأدوار', fr: 'Rôles' },
+    'Permissions': { ar: 'الصلاحيات', fr: 'Permissions' },
+    'Utilisateurs': { ar: 'المستخدمون', fr: 'Utilisateurs' },
+    'Paramètres': { ar: 'الإعدادات', fr: 'Paramètres' },
+}
+
 const nav: NavItem[] = [
-    { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    { label: 'Posts', href: '/dashboard/posts', icon: Newspaper },
-    { label: 'Activities', href: '/dashboard/activities', icon: Activity },
-    { label: 'Projects', href: '/dashboard/projects', icon: FolderKanban },
-    { label: 'Members', href: '/dashboard/members', icon: UsersRound },
-    { label: 'Gallery', href: '/dashboard/gallery', icon: GalleryHorizontal },
-    { label: 'Comments', href: '/dashboard/comments', icon: MessageCircle },
+    { label: 'Tableau de bord', href: '/dashboard', icon: LayoutDashboard },
+    { label: 'Actualités', href: '/dashboard/posts', icon: Newspaper },
+    { label: 'Activités', href: '/dashboard/activities', icon: Activity },
+    { label: 'Projets', href: '/dashboard/projects', icon: FolderKanban },
+    { label: 'Membres', href: '/dashboard/members', icon: UsersRound },
+    { label: 'Galerie', href: '/dashboard/gallery', icon: GalleryHorizontal },
+    { label: 'Commentaires', href: '/dashboard/comments', icon: MessageCircle },
     { label: 'Messages', href: '/dashboard/messages', icon: Mail },
-    { label: 'Roles', href: '/dashboard/roles', icon: ShieldAlert },
+    { label: 'Rôles', href: '/dashboard/roles', icon: ShieldAlert },
     { label: 'Permissions', href: '/dashboard/permissions', icon: CreditCard },
-    { label: 'Users', href: '/dashboard/users', icon: User },
-    { label: 'Settings', href: '/dashboard/settings', icon: Settings },
+    { label: 'Utilisateurs', href: '/dashboard/users', icon: User },
+    { label: 'Paramètres', href: '/dashboard/settings', icon: Settings },
 ]
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
     const [open, setOpen] = useState(true)
+const locale = usePage<{ locale: string }>().props.locale || 'ar'
+const isAr = locale === 'ar'
+
+// Add locale to all links
+const withLocale = (href: string) => `${href}?locale=${locale}`
+    const t = (fr: string) => isAr ? (navLabels[fr]?.ar ?? fr) : fr
 
     return (
         <div className="flex h-screen bg-[#f5f7f4]">
             <Head title="Admin — Ahfad Al-Khair" />
 
             {/* Sidebar */}
-            <aside className={`fixed left-0 top-0 h-full w-64 border-r border-[#dfe7dc] bg-[#17211a] transition-all duration-300 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
-                <div className="flex items-center justify-between h-12 px-4">
-                    <span className="font-bold text-white flex items-center gap-2">
-                        <img src="/logo.jpeg" alt="Ahfad Al-Khair" className="h-6 w-6 rounded-full object-cover" />
-                        Ahfad Al-Khair
-                    </span>
-                    <button
-                        onClick={() => setOpen(!open)}
-                        className="text-[#9aa597] hover:text-white md:hidden"
-                        aria-label="Toggle sidebar"
-                    >
-                        <User className="h-5 w-5" />
-                    </button>
+            <aside
+                className={`fixed left-0 top-0 z-40 h-screen w-64 bg-[#17211a] text-white transition-transform duration-300 ${
+                    open ? 'translate-x-0' : '-translate-x-full'
+                }`}
+            >
+                <div className="flex h-16 items-center gap-3 px-5 border-b border-[#244c35]">
+                    <img src="/logo.jpeg" alt="Ahfad Al-Khair" className="h-8 w-8 rounded-full object-cover" />
+                    <span className="font-bold text-white text-sm">Ahfad Al-Khair</span>
                 </div>
-                <nav className="mt-4 px-2 space-y-1">
+                <nav className="flex flex-col gap-1 p-3 overflow-y-auto h-[calc(100vh-8rem)]">
                     {nav.map((item) => (
                         <Link
                             key={item.href}
-                            href={item.href}
-                            className={({ isActive }) =>
-                                `flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition ${isActive ? 'bg-[#1f7a4d] text-white' : 'text-[#9aa597] hover:bg-[#244c35] hover:text-white'}`
-                            }
+                            href={withLocale(item.href)}
+                            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#9aa597] hover:bg-[#244c35] hover:text-white transition-colors"
+                            activeClass="bg-[#1f7a4d] text-white hover:bg-[#1f7a4d]"
                         >
-                            <item.icon className="h-5 w-5" />
-                            {item.label}
+                            <item.icon className="h-4 w-4 flex-shrink-0" />
+                            {t(item.label)}
                         </Link>
                     ))}
                 </nav>
-                <div className="mt-auto p-4 border-t border-[#244c35]">
-                    <Link href="/logout" method="post" className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-[#9aa597] hover:bg-[#244c35] hover:text-white">
-                        <LogOut className="h-5 w-5" />
-                        Déconnexion
+                <div className="absolute bottom-0 left-0 right-0 border-t border-[#244c35] p-3">
+                    <Link
+                        href="/logout"
+                        method="post"
+                        className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#9aa597] hover:bg-[#244c35] hover:text-white transition-colors"
+                    >
+                        <LogOut className="h-4 w-4" />
+                        {isAr ? 'تسجيل الخروج' : 'Déconnexion'}
                     </Link>
                 </div>
             </aside>
 
-            {/* Overlay for mobile sidebar */}
+            {/* Overlay for mobile */}
             {open && (
                 <div
-                    className="fixed inset-0 z-20 bg-black/50 md:hidden"
+                    className="fixed inset-0 z-30 bg-black/50 md:hidden"
                     onClick={() => setOpen(false)}
                     aria-hidden="true"
                 />
             )}
 
             {/* Main content */}
-            <div className={`flex-1 overflow-hidden ${open ? 'ml-64' : ''}`}>
+            <div className={`flex flex-1 flex-col overflow-hidden transition-all duration-300 ${open ? 'ml-64' : ''}`}>
                 {/* Top bar */}
-                <header className="sticky top-0 z-10 border-b border-[#dfe7dc] bg-[#f8faf7]">
-                    <div className="flex items-center justify-between h-12 px-6">
-                        <div className="hidden md:flex items-center gap-2">
-                            <Home className="h-4 w-4 text-[#657462]" />
-                            <span className="text-sm font-medium text-[#425243]">Dashboard</span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <button className="flex items-center gap-2 rounded-md border border-[#cbd9c7] px-3 py-2 text-sm font-medium text-[#425243] hover:bg-white">
-                                <Calendar className="h-4 w-4" />
-                                Admin
-                            </button>
-                        </div>
+                <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-[#dfe7dc] bg-white px-6 shadow-sm">
+                    <div className="flex items-center gap-3">
+                        <button
+                            onClick={() => setOpen(!open)}
+                            className="rounded-md p-2 text-[#657462] hover:bg-[#f5f7f4] md:hidden"
+                            aria-label="Toggle sidebar"
+                        >
+                            <Home className="h-5 w-5" />
+                        </button>
+                        <h2 className="text-sm font-medium text-[#425243]">{isAr ? 'الإدارة' : 'Administration'}</h2>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <button
+                            onClick={() => { window.location.href = `?locale=${isAr ? 'fr' : 'ar'}` }}
+                            className="flex items-center gap-2 rounded-md border border-[#cbd9c7] px-3 py-2 text-sm font-medium text-[#425243] hover:bg-[#f5f7f4]"
+                        >
+                            <Globe2 className="h-4 w-4" />
+                            {isAr ? 'FR' : 'AR'}
+                        </button>
+                        <Link href={`/?locale=${locale}`} className="flex items-center gap-2 rounded-md border border-[#cbd9c7] px-3 py-2 text-sm font-medium text-[#425243] hover:bg-[#f5f7f4]">
+                            <Home className="h-4 w-4" />
+                            {isAr ? 'الموقع' : 'Site public'}
+                        </Link>
+                        <span className="text-xs text-[#657462]">Ahfad Al-Khair</span>
                     </div>
                 </header>
 
-                {/* Page content */}
+                {/* Page content - scrollable */}
                 <main className="flex-1 overflow-y-auto p-6">
                     {children}
                 </main>

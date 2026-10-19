@@ -2,6 +2,7 @@ import { Head } from '@inertiajs/react'
 import { ArrowLeft, ShieldCheck, Calendar, FileText } from 'lucide-react'
 import { Link, useForm } from '@inertiajs/react'
 import { AdminLayout } from '@\/Pages\/components\/AdminLayout'
+import { useAdminLocale, t } from '@/Pages/components/useAdminLocale'
 
 type Props = {
     users: { id: number; name: string }[]
@@ -20,6 +21,7 @@ type Props = {
 }
 
 export default function MembersForm(props: Props) {
+    const locale = useAdminLocale()
     const { data, setData, post, processing, errors } = useForm({
         user_id: props.member?.user_id || '',
         membership_number: props.member?.membership_number || '',

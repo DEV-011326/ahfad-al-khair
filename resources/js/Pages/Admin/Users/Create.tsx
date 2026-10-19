@@ -2,6 +2,7 @@ import { Head } from '@inertiajs/react'
 import { ArrowLeft, UserPlus, ShieldCheck } from 'lucide-react'
 import { Link, useForm } from '@inertiajs/react'
 import { AdminLayout } from '@/Pages/components/AdminLayout'
+import { useAdminLocale, t } from '@/Pages/components/useAdminLocale'
 
 type Props = {
     user?: {
@@ -16,6 +17,7 @@ type Props = {
 }
 
 export default function UsersForm(props: Props) {
+    const locale = useAdminLocale()
     const { data, setData, post, processing, errors } = useForm({
         name: props.user?.name || '',
         email: props.user?.email || '',

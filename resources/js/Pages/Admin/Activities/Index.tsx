@@ -1,7 +1,8 @@
 import { Head } from '@inertiajs/react'
 import { Plus, Trash2, Edit3, Play, Calendar, MapPin } from 'lucide-react'
 import { Link } from '@inertiajs/react'
-import { AdminLayout } from '@\/Pages\/components\/AdminLayout'
+import { AdminLayout } from '@/Pages/components/AdminLayout'
+import { useAdminLocale, useAdminT } from '@/Pages/components/useAdminLocale'
 
 type ActivityItem = {
     id: number
@@ -24,19 +25,21 @@ type Props = {
 }
 
 export default function ActivitiesIndex(props: Props) {
+    const locale = useAdminLocale()
+    const { t } = useAdminT()
     const { data: activities, links } = props.activities
 
     return (
         <AdminLayout>
-            <Head title="Activités" />
+            <Head title={t('activities')} />
             <div className="flex items-center justify-between mb-6">
                 <div>
-                    <h1 className="text-3xl font-black">Activités</h1>
-                    <p className="text-[#657462]">Gérez les activités de terrain.</p>
+                    <h1 className="text-3xl font-black">{t('activities')}</h1>
+                    <p className="text-[#657462]">{t('activitiesDesc')}</p>
                 </div>
-                <Link href="/dashboard/activities/create" className="flex items-center gap-2 rounded-md bg-[#1f7a4d] px-4 py-2 text-sm font-bold text-white hover:bg-[#17643e]">
+                <Link href={`/dashboard/activities/create?locale=${locale}`} className="flex items-center gap-2 rounded-md bg-[#1f7a4d] px-4 py-2 text-sm font-bold text-white hover:bg-[#17643e]">
                     <Plus className="h-4 w-4" />
-                    Nouvelle activité
+                    {t('newActivity')}
                 </Link>
             </div>
 
@@ -44,13 +47,13 @@ export default function ActivitiesIndex(props: Props) {
                 <table className="w-full text-sm">
                     <thead>
                         <tr className="border-b border-[#dfe7dc] bg-[#f8faf7]">
-                            <th className="px-4 py-3 text-left font-medium text-[#425243]">Titre</th>
-                            <th className="px-4 py-3 text-left font-medium text-[#425243]">Projet</th>
-                            <th className="px-4 py-3 text-left font-medium text-[#425243]">Date</th>
-                            <th className="px-4 py-3 text-left font-medium text-[#425243]">Lieu</th>
-                            <th className="px-4 py-3 text-left font-medium text-[#425243]">Bénéficiaires</th>
-                            <th className="px-4 py-3 text-left font-medium text-[#425243]">Statut</th>
-                            <th className="px-4 py-3 text-right font-medium text-[#425243]">Actions</th>
+                            <th className="px-4 py-3 text-left font-medium text-[#425243]">{t('title')}</th>
+                            <th className="px-4 py-3 text-left font-medium text-[#425243]">{t('projects')}</th>
+                            <th className="px-4 py-3 text-left font-medium text-[#425243]">{t('date')}</th>
+                            <th className="px-4 py-3 text-left font-medium text-[#425243]">{t('location')}</th>
+                            <th className="px-4 py-3 text-left font-medium text-[#425243]">{t('beneficiaries')}</th>
+                            <th className="px-4 py-3 text-left font-medium text-[#425243]">{t('status')}</th>
+                            <th className="px-4 py-3 text-right font-medium text-[#425243]">{t('actions')}</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-[#dfe7dc]">
@@ -59,6 +62,7 @@ export default function ActivitiesIndex(props: Props) {
                                 const fr = activity.translations.find((t) => t.locale === 'fr')
                                 const ar = activity.translations.find((t) => t.locale === 'ar')
                                 const title = fr?.title || ar?.title || activity.slug
+                                const statusLabel = activity.status === 'published' ? t('published') : activity.status === 'archived' ? t('archived') : t('draft')
                                 return (
                                     <tr key={activity.id} className="hover:bg-[#f8faf7]">
                                         <td className="px-4 py-3">
@@ -85,16 +89,16 @@ export default function ActivitiesIndex(props: Props) {
                                                         : 'bg-[#f5f7f4] text-[#657462]'
                                                 }`}
                                             >
-                                                {activity.status === 'published' ? 'Publié' : activity.status === 'archived' ? 'Archivé' : 'Brouillon'}
+                                                {statusLabel}
                                             </span>
                                         </td>
                                         <td className="px-4 py-3 text-right">
-                                            <Link href={`/dashboard/activities/${activity.id}/edit`} className="text-[#1f7a4d] hover:underline mr-2">
+                                            <Link href={`/dashboard/activities/${activity.id}/edit?locale=${locale}`} className="text-[#1f7a4d] hover:underline mr-2">
                                                 <Edit3 className="h-4 w-4" />
                                             </Link>
                                             {activity.status === 'draft' && (
                                                 <Link
-                                                    href={`/dashboard/activities/${activity.id}/publish`}
+                                                    href={`/dashboard/activities/${activity.id}/publish?locale=${locale}`}
                                                     method="post"
                                                     className="text-[#17643e] hover:underline mr-2"
                                                 >
@@ -102,12 +106,12 @@ export default function ActivitiesIndex(props: Props) {
                                                 </Link>
                                             )}
                                             <Link
-                                                href={`/dashboard/activities/${activity.id}`}
+                                                href={`/dashboard/activities/${activity.id}?locale=${locale}`}
                                                 method="delete"
                                                 className="text-[#b84b3c] hover:underline"
                                                 onClick={(e) => {
                                                     e.preventDefault()
-                                                    if (window.confirm('Supprimer cette activité ?')) {
+                                                    if (window.confirm(t('delete'))) {
                                                         ;(e.target as HTMLFormElement).requestSubmit()
                                                     }
                                                 }}
@@ -125,7 +129,7 @@ export default function ActivitiesIndex(props: Props) {
                         ) : (
                             <tr>
                                 <td colSpan="7" className="px-4 py-6 text-center text-[#657462]">
-                                    Aucune activité pour le moment.
+                                    {t('noActivities')}
                                 </td>
                             </tr>
                         )}
@@ -151,5 +155,3 @@ export default function ActivitiesIndex(props: Props) {
         </AdminLayout>
     )
 }
-
-

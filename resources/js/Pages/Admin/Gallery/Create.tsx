@@ -2,6 +2,7 @@ import { Head } from '@inertiajs/react'
 import { ArrowLeft, GalleryHorizontal, FileText } from 'lucide-react'
 import { Link, useForm } from '@inertiajs/react'
 import { AdminLayout } from '@\/Pages\/components\/AdminLayout'
+import { useAdminLocale, t } from '@/Pages/components/useAdminLocale'
 
 type Props = {
     media: { id: number; path: string }[]
@@ -16,6 +17,7 @@ type Props = {
 }
 
 export default function GalleryForm(props: Props) {
+    const locale = useAdminLocale()
     const { data, setData, post, processing, errors } = useForm({
         slug: props.gallery?.slug || '',
         cover_media_id: props.gallery?.cover_media_id ?? '',

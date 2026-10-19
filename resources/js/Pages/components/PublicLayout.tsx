@@ -1,5 +1,5 @@
-import { Head, Link } from '@inertiajs/react'
-import { CalendarDays, Globe2, HeartHandshake, Mail, Menu, Newspaper, UsersRound } from 'lucide-react'
+import { Head, Link, usePage } from '@inertiajs/react'
+import { CalendarDays, Globe2, HeartHandshake, LayoutDashboard, LogIn, Mail, Menu, Newspaper, User, UsersRound } from 'lucide-react'
 import type React from 'react'
 import { useState } from 'react'
 
@@ -47,6 +47,9 @@ export function PublicLayout({ children, locale, seo }: Props) {
     const [open, setOpen] = useState(false)
     const nextLocale = locale === 'ar' ? 'fr' : 'ar'
     const labels = copy[locale]
+    const { auth } = usePage<{ auth: { user: { id: number; name: string; email: string; roles: string[] } | null } }>().props
+    const user = auth?.user
+    const isAdmin = user?.roles?.some((r) => ['super_admin', 'admin', 'editor'].includes(r)) ?? false
 
     return (
         <div dir={labels.dir} className="min-h-screen bg-[#f8faf7] text-[#17211a]">
@@ -70,8 +73,20 @@ export function PublicLayout({ children, locale, seo }: Props) {
                                 {label}
                             </Link>
                         ))}
+                        {isAdmin && (
+                            <Link href="/dashboard" className="flex items-center gap-2 rounded-md bg-[#1f7a4d] px-3 py-2 text-sm font-bold text-white hover:bg-[#17643e]">
+                                <LayoutDashboard className="h-4 w-4" />
+                                {locale === 'ar' ? 'لوحة التحكم' : 'Dashboard'}
+                            </Link>
+                        )}
                     </nav>
                     <div className="flex items-center gap-2">
+                        {!user && (
+                            <Link href="/login" className="flex items-center gap-2 rounded-md bg-[#1f7a4d] px-3 py-2 text-sm font-bold text-white hover:bg-[#17643e]">
+                                <LogIn className="h-4 w-4" />
+                                {locale === 'ar' ? 'تسجيل الدخول' : 'Connexion'}
+                            </Link>
+                        )}
                         <Link href={`?locale=${nextLocale}`} className="inline-flex h-9 items-center gap-2 rounded-md border border-[#cbd9c7] px-3 text-sm font-semibold hover:bg-white">
                             <Globe2 className="h-4 w-4" />
                             {labels.lang}
@@ -88,6 +103,18 @@ export function PublicLayout({ children, locale, seo }: Props) {
                                 {label}
                             </Link>
                         ))}
+                        {!user && (
+                            <Link href="/login" className="flex items-center gap-2 rounded-md bg-[#1f7a4d] px-3 py-3 text-sm font-bold text-white hover:bg-[#17643e] mt-2">
+                                <LogIn className="h-4 w-4" />
+                                {locale === 'ar' ? 'تسجيل الدخول' : 'Connexion'}
+                            </Link>
+                        )}
+                        {isAdmin && (
+                            <Link href="/dashboard" className="flex items-center gap-2 rounded-md bg-[#1f7a4d] px-3 py-3 text-sm font-bold text-white hover:bg-[#17643e] mt-2">
+                                <LayoutDashboard className="h-4 w-4" />
+                                {locale === 'ar' ? 'لوحة التحكم' : 'Dashboard'}
+                            </Link>
+                        )}
                     </nav>
                 ) : null}
             </header>

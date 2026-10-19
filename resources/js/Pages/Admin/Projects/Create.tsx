@@ -2,6 +2,7 @@ import { Head } from '@inertiajs/react'
 import { ArrowLeft, Calendar, MapPin, FileText } from 'lucide-react'
 import { Link, useForm } from '@inertiajs/react'
 import { AdminLayout } from '@\/Pages\/components\/AdminLayout'
+import { useAdminLocale, t } from '@/Pages/components/useAdminLocale'
 
 type Props = {
     users: { id: number; name: string }[]
@@ -26,6 +27,7 @@ type Props = {
 }
 
 export default function ProjectsForm(props: Props) {
+    const locale = useAdminLocale()
     const { data, setData, post, processing, errors } = useForm({
         slug: props.project?.slug || '',
         start_date: props.project?.start_date || '',
